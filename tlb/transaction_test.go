@@ -53,3 +53,83 @@ func TestTransaction_NoAction(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+func TestTransactionDescriptionStorage_AccStatusChange(t *testing.T) {
+	// Test Frozen
+	tdFrozen := TransactionDescriptionStorage{
+		StoragePhase: StoragePhase{
+			StorageFeesCollected: Coins{},
+			StorageFeesDue:       nil,
+			StatusChange: AccStatusChange{
+				Type: AccStatusChangeFrozen,
+			},
+		},
+	}
+
+	cFrozen, err := ToCell(tdFrozen)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var loadedTDFrozen TransactionDescriptionStorage
+	err = LoadFromCell(&loadedTDFrozen, cFrozen.BeginParse())
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if loadedTDFrozen.StoragePhase.StatusChange.Type != AccStatusChangeFrozen {
+		t.Fatalf("Frozen: wanted %s, got %s", AccStatusChangeFrozen, loadedTDFrozen.StoragePhase.StatusChange.Type)
+	}
+
+	// Test Unchanged
+	tdUnchanged := TransactionDescriptionStorage{
+		StoragePhase: StoragePhase{
+			StorageFeesCollected: Coins{},
+			StorageFeesDue:       nil,
+			StatusChange: AccStatusChange{
+				Type: AccStatusChangeUnchanged,
+			},
+		},
+	}
+
+	cUnchanged, err := ToCell(tdUnchanged)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var loadedTDUnchanged TransactionDescriptionStorage
+	err = LoadFromCell(&loadedTDUnchanged, cUnchanged.BeginParse())
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if loadedTDUnchanged.StoragePhase.StatusChange.Type != AccStatusChangeUnchanged {
+		t.Fatalf("Unchanged: wanted %s, got %s", AccStatusChangeUnchanged, loadedTDUnchanged.StoragePhase.StatusChange.Type)
+	}
+
+	// Test Deleted
+	tdDeleted := TransactionDescriptionStorage{
+		StoragePhase: StoragePhase{
+			StorageFeesCollected: Coins{},
+			StorageFeesDue:       nil,
+			StatusChange: AccStatusChange{
+				Type: AccStatusChangeDeleted,
+			},
+		},
+	}
+
+	cDeleted, err := ToCell(tdDeleted)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var loadedTDDeleted TransactionDescriptionStorage
+	err = LoadFromCell(&loadedTDDeleted, cDeleted.BeginParse())
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if loadedTDDeleted.StoragePhase.StatusChange.Type != AccStatusChangeDeleted {
+		t.Fatalf("Deleted: wanted %s, got %s", AccStatusChangeDeleted, loadedTDDeleted.StoragePhase.StatusChange.Type)
+	}
+}
